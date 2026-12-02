@@ -1,4 +1,4 @@
-## Interface: 120100, 120105
+## Interface: 16001, 120107
 ## Title: CastbarGCDHud
 ## Notes: HUD with radial cast bar and GCD ring indicators
 ## Author: Yvairel
