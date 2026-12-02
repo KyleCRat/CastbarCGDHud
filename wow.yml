@@ -1,0 +1,30 @@
+base: lua51
+globals:
+    # Blizzard functions, namespaces, frames, and UI helpers used by the HUD.
+    C_Spell: { any: true }
+    C_Timer: { any: true }
+    ColorPickerFrame: { any: true }
+    CreateFrame: { any: true }
+    CreateSettingsButtonInitializer: { any: true }
+    CreateSettingsListSectionHeaderInitializer: { any: true }
+    EventRegistry: { any: true }
+    GetNetStats: { args: [] }
+    GetTime: { args: [] }
+    LOWER_LEFT_VERTEX: { property: read-only }
+    LOWER_RIGHT_VERTEX: { property: read-only }
+    MinimalSliderWithSteppersMixin: { any: true }
+    Settings: { any: true }
+    SettingsPanel: { any: true }
+    SlashCmdList: { property: new-fields }
+    UIParent: { any: true }
+    UPPER_LEFT_VERTEX: { property: read-only }
+    UPPER_RIGHT_VERTEX: { property: read-only }
+    UnitCastingInfo: { args: [{ type: string }] }
+    UnitChannelInfo: { args: [{ type: string }] }
+    issecretvalue: { args: [{ type: any }] }
+    strtrim: { any: true }
+
+    # Names exported by this addon for SavedVariables and slash commands.
+    CastbarGCDHudDB: { property: full-write }
+    SLASH_CASTBARGCDHUD1: { property: full-write }
+    SLASH_CASTBARGCDHUD2: { property: full-write }

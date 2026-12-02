@@ -1,4 +1,4 @@
-local ADDON_NAME, NS = ...
+local _, NS = ...
 
 local EVENT_HANDLERS = NS.EVENT_HANDLERS
 
@@ -9,14 +9,10 @@ NS.GCD_FLASH_DURATION = GCD_FLASH_DURATION
 
 local function GetGCDInfo()
     local info = C_Spell.GetSpellCooldown(61304)
-    if not info then
-        return nil, nil, true
-    end
+    if not info then return nil, nil, true end
 
     local start, duration = info.startTime, info.duration
-    if not start or not duration then
-        return nil, nil, true
-    end
+    if not start or not duration then return nil, nil, true end
 
     if NS:IsSecretValue(start) or NS:IsSecretValue(duration) then
         return nil, nil, true
@@ -27,16 +23,16 @@ end
 
 function NS:CreateGCDBar()
     local db = NS.db.gcdBar
-    local startAngle, endAngle = NS:GetArcAngles(db, NS.DEFAULTS.gcdBar, NS.ARC_LIMITS.gcdBar)
+    local startAngle, endAngle =
+        NS:GetArcAngles(db, NS.DEFAULTS.gcdBar, NS.ARC_LIMITS.gcdBar)
 
-    gcdBar = NS:CreateRadialBar(NS.hud, startAngle, endAngle, db.color, db.bgColor)
+    gcdBar =
+        NS:CreateRadialBar(NS.hud, startAngle, endAngle, db.color, db.bgColor)
     gcdBar.invert = db.invert
     gcdBar.clockwise = db.clockwise
     NS.gcdBar = gcdBar
 
-    if not db.bgAlwaysShow then
-        gcdBar:HideBackground()
-    end
+    if not db.bgAlwaysShow then gcdBar:HideBackground() end
 
     NS.eventFrame:RegisterEvent("SPELL_UPDATE_COOLDOWN")
 end
@@ -44,21 +40,15 @@ end
 local gcdTracking = false
 
 local function ShowGCDBg()
-    if not NS.db.gcdBar.bgAlwaysShow then
-        gcdBar:ShowBackground()
-    end
+    if not NS.db.gcdBar.bgAlwaysShow then gcdBar:ShowBackground() end
 end
 
 local function HideGCDBg()
-    if not NS.db.gcdBar.bgAlwaysShow then
-        gcdBar:HideBackground()
-    end
+    if not NS.db.gcdBar.bgAlwaysShow then gcdBar:HideBackground() end
 end
 
 local function RestoreGCDColor()
-    if gcdBar then
-        gcdBar:SetFgColor(unpack(NS.db.gcdBar.color))
-    end
+    if gcdBar then gcdBar:SetFgColor(unpack(NS.db.gcdBar.color)) end
 end
 
 function NS:CancelGCDFlash()
@@ -122,6 +112,7 @@ local function StopGCDUpdate(showFlash)
         NS.gcdTicker:Cancel()
         NS.gcdTicker = nil
     end
+
     gcdTracking = false
 
     if showFlash then
@@ -135,6 +126,7 @@ end
 
 function NS:UpdateGCDProgress()
     local start, duration, unusableTiming = GetGCDInfo()
+
     if unusableTiming then
         StopGCDUpdate(false)
 
@@ -161,6 +153,7 @@ end
 
 EVENT_HANDLERS["SPELL_UPDATE_COOLDOWN"] = function()
     local start, duration, unusableTiming = GetGCDInfo()
+
     if unusableTiming then
         if gcdTracking then StopGCDUpdate(false) end
 
@@ -195,7 +188,11 @@ function NS:TestBars()
             ticker:Cancel()
             NS.castBar:Clear()
             NS.gcdBar:Clear()
-            if not NS.db.castBar.bgAlwaysShow then NS.castBar:HideBackground() end
+
+            if not NS.db.castBar.bgAlwaysShow then
+                NS.castBar:HideBackground()
+            end
+
             if not NS.db.gcdBar.bgAlwaysShow then NS.gcdBar:HideBackground() end
             NS:Print("Test complete.")
 

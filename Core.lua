@@ -49,26 +49,21 @@ function NS:IsSecretValue(value)
 end
 
 function NS:ClampAngle(value, fallback, limits)
-    if type(value) ~= "number" then
-        value = fallback or 0
-    end
+    if type(value) ~= "number" then value = fallback or 0 end
 
     value = math.floor(value + 0.5)
 
-    if limits then
-        value = math.max(limits.min, math.min(limits.max, value))
-    end
+    if limits then value = math.max(limits.min, math.min(limits.max, value)) end
 
     return value
 end
 
 function NS:GetArcAngles(db, defaults, limits)
-    local startAngle = self:ClampAngle(db.startAngle, defaults.startAngle, limits)
+    local startAngle =
+        self:ClampAngle(db.startAngle, defaults.startAngle, limits)
     local endAngle = self:ClampAngle(db.endAngle, defaults.endAngle, limits)
 
-    if endAngle < startAngle then
-        endAngle = startAngle
-    end
+    if endAngle < startAngle then endAngle = startAngle end
 
     db.startAngle = startAngle
     db.endAngle = endAngle
@@ -81,10 +76,12 @@ local EVENT_HANDLERS = {}
 NS.EVENT_HANDLERS = EVENT_HANDLERS
 
 local frame = CreateFrame("Frame")
+
 frame:SetScript("OnEvent", function(self, event, ...)
     local handler = EVENT_HANDLERS[event]
     if handler then handler(self, ...) end
 end)
+
 frame:RegisterEvent("ADDON_LOADED")
 NS.eventFrame = frame
 
@@ -99,10 +96,9 @@ EVENT_HANDLERS["ADDON_LOADED"] = function(self, loadedAddon)
     for k, v in pairs(DEFAULTS) do
         if type(v) == "table" then
             NS.db[k] = NS.db[k] or {}
+
             for k2, v2 in pairs(v) do
-                if NS.db[k][k2] == nil then
-                    NS.db[k][k2] = v2
-                end
+                if NS.db[k][k2] == nil then NS.db[k][k2] = v2 end
             end
         elseif NS.db[k] == nil then
             NS.db[k] = v
@@ -122,6 +118,7 @@ function NS:CreateHUD()
 
     -- Restore saved position
     local pos = NS.db.position
+
     if pos then
         hud:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
     else
@@ -158,14 +155,17 @@ function NS:RebuildBars()
         NS.castTicker:Cancel()
         NS.castTicker = nil
     end
+
     if NS.gcdTicker then
         NS.gcdTicker:Cancel()
         NS.gcdTicker = nil
     end
+
     if NS.gcdFlashTimer then
         NS.gcdFlashTimer:Cancel()
         NS.gcdFlashTimer = nil
     end
+
     NS.gcdFlashActive = false
 
     -- Destroy old HUD
@@ -212,8 +212,10 @@ local cmds = {
 
 SLASH_CASTBARGCDHUD1 = "/cgh"
 SLASH_CASTBARGCDHUD2 = "/castbargcdhud"
+
 SlashCmdList["CASTBARGCDHUD"] = function(msg)
     msg = strtrim(msg):lower()
+
     for _, cmd in ipairs(cmds) do
         for _, trigger in ipairs(cmd.triggers) do
             if msg == trigger then
@@ -225,6 +227,8 @@ SlashCmdList["CASTBARGCDHUD"] = function(msg)
     end
 
     for _, cmd in ipairs(cmds) do
-        NS:Print(("/%s %s — %s"):format("cgh", cmd.triggers[1], cmd.description))
+        NS:Print(
+            ("/%s %s — %s"):format("cgh", cmd.triggers[1], cmd.description)
+        )
     end
 end

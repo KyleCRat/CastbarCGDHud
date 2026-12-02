@@ -1,4 +1,4 @@
-local ADDON_NAME, NS = ...
+local _, NS = ...
 
 --[[
     Radial progress texture — adapted from WeakAuras' CircularProgressTexture
@@ -21,23 +21,27 @@ local min = math.min
 
 -- Default tex coords for a full quad
 local defaultTexCoord = {
-    ULx = 0, ULy = 0,
-    LLx = 0, LLy = 1,
-    URx = 1, URy = 0,
-    LRx = 1, LRy = 1,
+    ULx = 0,
+    ULy = 0,
+    LLx = 0,
+    LLy = 1,
+    URx = 1,
+    URy = 0,
+    LRx = 1,
+    LRy = 1,
 }
 
 -- Exact coords for angles at 45° increments (0°, 45°, 90°, ... 315°)
 -- Maps angle to a point on the edge of the unit square
 local exactAngles = {
-    { 0.5, 0 },   -- 0°
-    { 1, 0 },     -- 45°
-    { 1, 0.5 },   -- 90°
-    { 1, 1 },     -- 135°
-    { 0.5, 1 },   -- 180°
-    { 0, 1 },     -- 225°
-    { 0, 0.5 },   -- 270°
-    { 0, 0 },     -- 315°
+    { 0.5, 0 }, -- 0°
+    { 1, 0 }, -- 45°
+    { 1, 0.5 }, -- 90°
+    { 1, 1 }, -- 135°
+    { 0.5, 1 }, -- 180°
+    { 0, 1 }, -- 225°
+    { 0, 0.5 }, -- 270°
+    { 0, 0 }, -- 315°
 }
 
 -- Convert angle (degrees, 0=top, clockwise) to a point on the unit square edge
@@ -64,10 +68,19 @@ local function angleToCoord(angle)
 end
 
 -- Corner cycle for quadrant-based traversal
-local pointOrder = { "LL", "UL", "UR", "LR", "LL", "UL", "UR", "LR", "LL", "UL", "UR", "LR" }
+local pointOrder =
+    { "LL", "UL", "UR", "LR", "LL", "UL", "UR", "LR", "LL", "UL", "UR", "LR" }
 
 -- Transform a texture coordinate for crop and rotation
-local function TransformPoint(x, y, crop_x, crop_y, texRotation, mirror_h, mirror_v)
+local function TransformPoint(
+    x,
+    y,
+    crop_x,
+    crop_y,
+    texRotation,
+    mirror_h,
+    mirror_v
+)
     x = x - 0.5
     y = y - 0.5
 
@@ -97,15 +110,23 @@ end
 ---------------------------------------------------------------------------
 local function CreateCoord(texture)
     local coord = {
-        ULx = 0, ULy = 0,
-        LLx = 0, LLy = 1,
-        URx = 1, URy = 0,
-        LRx = 1, LRy = 1,
+        ULx = 0,
+        ULy = 0,
+        LLx = 0,
+        LLy = 1,
+        URx = 1,
+        URy = 0,
+        LRx = 1,
+        LRy = 1,
 
-        ULvx = 0, ULvy = 0,
-        LLvx = 0, LLvy = 0,
-        URvx = 0, URvy = 0,
-        LRvx = 0, LRvy = 0,
+        ULvx = 0,
+        ULvy = 0,
+        LLvx = 0,
+        LLvy = 0,
+        URvx = 0,
+        URvy = 0,
+        LRvx = 0,
+        LRvy = 0,
 
         texture = texture,
     }
@@ -120,14 +141,22 @@ local function CreateCoord(texture)
     end
 
     function coord:SetFull()
-        self.ULx = 0; self.ULy = 0
-        self.LLx = 0; self.LLy = 1
-        self.URx = 1; self.URy = 0
-        self.LRx = 1; self.LRy = 1
-        self.ULvx = 0; self.ULvy = 0
-        self.LLvx = 0; self.LLvy = 0
-        self.URvx = 0; self.URvy = 0
-        self.LRvx = 0; self.LRvy = 0
+        self.ULx = 0
+        self.ULy = 0
+        self.LLx = 0
+        self.LLy = 1
+        self.URx = 1
+        self.URy = 0
+        self.LRx = 1
+        self.LRy = 1
+        self.ULvx = 0
+        self.ULvy = 0
+        self.LLvx = 0
+        self.LLvy = 0
+        self.URvx = 0
+        self.URvy = 0
+        self.LRvx = 0
+        self.LRvy = 0
     end
 
     function coord:SetAngle(width, height, angle1, angle2)
@@ -147,19 +176,55 @@ local function CreateCoord(texture)
         if edge1 == edge2 then
             self:MoveCorner(width, height, endCorner1, angleToCoord(angle2))
         else
-            self:MoveCorner(width, height, endCorner1,
+            self:MoveCorner(
+                width,
+                height,
+                endCorner1,
                 defaultTexCoord[endCorner1 .. "x"],
-                defaultTexCoord[endCorner1 .. "y"])
+                defaultTexCoord[endCorner1 .. "y"]
+            )
         end
 
         self:MoveCorner(width, height, endCorner2, angleToCoord(angle2))
     end
 
     function coord:Transform(crop_x, crop_y, texRotation, mirror_h, mirror_v)
-        self.ULx, self.ULy = TransformPoint(self.ULx, self.ULy, crop_x, crop_y, texRotation, mirror_h, mirror_v)
-        self.LLx, self.LLy = TransformPoint(self.LLx, self.LLy, crop_x, crop_y, texRotation, mirror_h, mirror_v)
-        self.URx, self.URy = TransformPoint(self.URx, self.URy, crop_x, crop_y, texRotation, mirror_h, mirror_v)
-        self.LRx, self.LRy = TransformPoint(self.LRx, self.LRy, crop_x, crop_y, texRotation, mirror_h, mirror_v)
+        self.ULx, self.ULy = TransformPoint(
+            self.ULx,
+            self.ULy,
+            crop_x,
+            crop_y,
+            texRotation,
+            mirror_h,
+            mirror_v
+        )
+        self.LLx, self.LLy = TransformPoint(
+            self.LLx,
+            self.LLy,
+            crop_x,
+            crop_y,
+            texRotation,
+            mirror_h,
+            mirror_v
+        )
+        self.URx, self.URy = TransformPoint(
+            self.URx,
+            self.URy,
+            crop_x,
+            crop_y,
+            texRotation,
+            mirror_h,
+            mirror_v
+        )
+        self.LRx, self.LRy = TransformPoint(
+            self.LRx,
+            self.LRy,
+            crop_x,
+            crop_y,
+            texRotation,
+            mirror_h,
+            mirror_v
+        )
     end
 
     function coord:Apply()
@@ -167,7 +232,16 @@ local function CreateCoord(texture)
         self.texture:SetVertexOffset(UPPER_LEFT_VERTEX, self.ULvx, self.ULvy)
         self.texture:SetVertexOffset(LOWER_RIGHT_VERTEX, self.LRvx, self.LRvy)
         self.texture:SetVertexOffset(LOWER_LEFT_VERTEX, self.LLvx, self.LLvy)
-        self.texture:SetTexCoord(self.ULx, self.ULy, self.LLx, self.LLy, self.URx, self.URy, self.LRx, self.LRy)
+        self.texture:SetTexCoord(
+            self.ULx,
+            self.ULy,
+            self.LLx,
+            self.LLy,
+            self.URx,
+            self.URy,
+            self.LRx,
+            self.LRy
+        )
     end
 
     function coord:Show()
@@ -192,7 +266,16 @@ end
 -- fgColor, bgColor: {r, g, b, a}
 -- crop_x, crop_y: texture crop (0-1 scale, default 0.41 to show ring band)
 -- mirror: flip horizontally (for left side)
-function NS:CreateRadialBar(parent, startAngle, endAngle, fgColor, bgColor, crop_x, crop_y, mirror)
+function NS:CreateRadialBar(
+    parent,
+    startAngle,
+    endAngle,
+    fgColor,
+    bgColor,
+    crop_x,
+    crop_y,
+    mirror
+)
     crop_x = crop_x or 0.41
     crop_y = crop_y or 0.41
     mirror = mirror or false
@@ -203,6 +286,7 @@ function NS:CreateRadialBar(parent, startAngle, endAngle, fgColor, bgColor, crop
     -- Background: full arc, dimmed
     local bgTextures = {}
     local bgCoords = {}
+
     for i = 1, 3 do
         local tex = parent:CreateTexture(nil, "BORDER")
         tex:SetTexture(NS.RING_TEXTURE)
@@ -217,6 +301,7 @@ function NS:CreateRadialBar(parent, startAngle, endAngle, fgColor, bgColor, crop
     -- Foreground: animated arc
     local fgTextures = {}
     local fgCoords = {}
+
     for i = 1, 3 do
         local tex = parent:CreateTexture(nil, "ARTWORK")
         tex:SetTexture(NS.RING_TEXTURE)
@@ -314,9 +399,7 @@ function NS:CreateRadialBar(parent, startAngle, endAngle, fgColor, bgColor, crop
     function bar:SetProgress(progress)
         progress = max(0, min(1, progress))
 
-        if self.invert then
-            progress = 1 - progress
-        end
+        if self.invert then progress = 1 - progress end
 
         if progress <= 0 then
             self:Clear()

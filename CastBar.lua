@@ -1,4 +1,4 @@
-local ADDON_NAME, NS = ...
+local _, NS = ...
 
 local EVENT_HANDLERS = NS.EVENT_HANDLERS
 
@@ -14,23 +14,29 @@ end
 
 function NS:CreateCastBar()
     local db = NS.db.castBar
-    local startAngle, endAngle = NS:GetArcAngles(db, NS.DEFAULTS.castBar, NS.ARC_LIMITS.castBar)
+    local startAngle, endAngle =
+        NS:GetArcAngles(db, NS.DEFAULTS.castBar, NS.ARC_LIMITS.castBar)
 
-    castBar = NS:CreateRadialBar(NS.hud, startAngle, endAngle, db.color, db.bgColor)
+    castBar =
+        NS:CreateRadialBar(NS.hud, startAngle, endAngle, db.color, db.bgColor)
     castBar.invert = db.invert
     castBar.clockwise = db.clockwise
     NS.castBar = castBar
 
-    latencyBar = NS:CreateRadialBar(NS.hud, startAngle, endAngle, db.latencyColor, { 0, 0, 0, 0 })
+    latencyBar = NS:CreateRadialBar(
+        NS.hud,
+        startAngle,
+        endAngle,
+        db.latencyColor,
+        { 0, 0, 0, 0 }
+    )
     latencyBar.invert = db.invert
     latencyBar.clockwise = db.clockwise
     latencyBar:SetFgDrawLayer("ARTWORK", -1)
     NS.latencyBar = latencyBar
 
     -- Hide bg if not always showing
-    if not db.bgAlwaysShow then
-        castBar:HideBackground()
-    end
+    if not db.bgAlwaysShow then castBar:HideBackground() end
     latencyBar:HideBackground()
 
     local f = NS.eventFrame
@@ -58,9 +64,7 @@ function NS:IsCastBarActive()
 end
 
 local function HasUsableCastTiming(startTimeMS, endTimeMS)
-    if not startTimeMS or not endTimeMS then
-        return false
-    end
+    if not startTimeMS or not endTimeMS then return false end
 
     if NS:IsSecretValue(startTimeMS) or NS:IsSecretValue(endTimeMS) then
         return false
@@ -70,15 +74,11 @@ local function HasUsableCastTiming(startTimeMS, endTimeMS)
 end
 
 local function ShowCastBg()
-    if not NS.db.castBar.bgAlwaysShow then
-        castBar:ShowBackground()
-    end
+    if not NS.db.castBar.bgAlwaysShow then castBar:ShowBackground() end
 end
 
 local function HideCastBg()
-    if not NS.db.castBar.bgAlwaysShow then
-        castBar:HideBackground()
-    end
+    if not NS.db.castBar.bgAlwaysShow then castBar:HideBackground() end
 end
 
 local function UpdateLatencyZone(durationMS)
@@ -116,6 +116,7 @@ local function StopCastUpdate()
         NS.castTicker:Cancel()
         NS.castTicker = nil
     end
+
     castBar:Clear()
     latencyBar:Clear()
     HideCastBg()
@@ -166,13 +167,14 @@ function NS:UpdateCastProgress()
     end
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_START"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_START"] = function(_frame, unit, castGUID)
     if not IsPlayerUnit(unit) then return end
     casting = true
     channeling = false
     activeCastGUID = castGUID
 
     local _, _, _, startTimeMS, endTimeMS = UnitCastingInfo("player")
+
     if HasUsableCastTiming(startTimeMS, endTimeMS) then
         UpdateLatencyZone(endTimeMS - startTimeMS)
     end
@@ -180,13 +182,18 @@ EVENT_HANDLERS["UNIT_SPELLCAST_START"] = function(self, unit, castGUID)
     StartCastUpdate()
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_CHANNEL_START"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_CHANNEL_START"] = function(
+    _frame,
+    unit,
+    castGUID
+)
     if not IsPlayerUnit(unit) then return end
     channeling = true
     casting = false
     activeCastGUID = castGUID
 
     local _, _, _, startTimeMS, endTimeMS = UnitChannelInfo("player")
+
     if HasUsableCastTiming(startTimeMS, endTimeMS) then
         UpdateLatencyZone(endTimeMS - startTimeMS)
     end
@@ -194,27 +201,27 @@ EVENT_HANDLERS["UNIT_SPELLCAST_CHANNEL_START"] = function(self, unit, castGUID)
     StartCastUpdate()
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_STOP"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_STOP"] = function(_frame, unit, castGUID)
     if not IsPlayerUnit(unit) then return end
     if casting and castGUID == activeCastGUID then StopCastUpdate() end
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_CHANNEL_STOP"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_CHANNEL_STOP"] = function(_frame, unit, castGUID)
     if not IsPlayerUnit(unit) then return end
     if channeling and castGUID == activeCastGUID then StopCastUpdate() end
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_FAILED"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_FAILED"] = function(_frame, unit, castGUID)
     if not IsPlayerUnit(unit) then return end
     if castGUID == activeCastGUID then StopCastUpdate() end
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_INTERRUPTED"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_INTERRUPTED"] = function(_frame, unit, castGUID)
     if not IsPlayerUnit(unit) then return end
     if castGUID == activeCastGUID then StopCastUpdate() end
 end
 
-EVENT_HANDLERS["UNIT_SPELLCAST_SUCCEEDED"] = function(self, unit, castGUID)
+EVENT_HANDLERS["UNIT_SPELLCAST_SUCCEEDED"] = function(_frame, unit, castGUID)
     if not IsPlayerUnit(unit) then return end
     if casting and castGUID == activeCastGUID then StopCastUpdate() end
 end
